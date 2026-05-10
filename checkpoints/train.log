@@ -1,0 +1,85 @@
+2026-04-30 14:19:15 | __main__ | INFO | Loaded 14 training prompts
+2026-04-30 14:19:15 | __main__ | INFO | Active reward gates: ['compile', 'runtime', 'static', 'functional']
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:19:16 | huggingface_hub.utils._http | WARNING | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: GET https://huggingface.co/api/models/deepseek-ai/deepseek-coder-1.3b-instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: GET https://huggingface.co/api/models/deepseek-ai/deepseek-coder-1.3b-instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:19:16 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 14:19:20 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:19:20 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/generation_config.json "HTTP/1.1 200 OK"
+2026-04-30 14:19:20 | src.training.grpo_trainer | INFO | GRPO Trainer ready: deepseek-ai/deepseek-coder-1.3b-instruct on cuda
+2026-04-30 14:19:20 | src.training.grpo_trainer | INFO | === Epoch 1/3 | tiers=['easy'] | prompts=7 | T=0.7 ===
+2026-04-30 14:21:25 | src.training.grpo_trainer | INFO | step=1 | reward=0.338 | pass@1=0.062 | zvg=0.00 | gates=[emp=0,vto=0,cmp=6,rnt=1,sta=8,fnc=0,ok=1] | loss=-0.0517
+2026-04-30 14:24:55 | src.training.grpo_trainer | INFO | step=2 | reward=0.094 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0020
+2026-04-30 14:28:22 | src.training.grpo_trainer | INFO | step=3 | reward=0.112 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0000
+2026-04-30 14:30:06 | src.training.grpo_trainer | INFO | step=4 | reward=0.109 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=8,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0001
+2026-04-30 14:30:06 | src.training.grpo_trainer | INFO | === Epoch 2/3 | tiers=['easy', 'medium'] | prompts=9 | T=0.75 ===
+2026-04-30 14:33:34 | src.training.grpo_trainer | INFO | step=5 | reward=0.093 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0006
+2026-04-30 14:37:01 | src.training.grpo_trainer | INFO | step=6 | reward=0.059 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0001
+2026-04-30 14:40:28 | src.training.grpo_trainer | INFO | step=7 | reward=0.110 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0008
+2026-04-30 14:43:54 | src.training.grpo_trainer | INFO | step=8 | reward=0.093 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0000
+2026-04-30 14:45:38 | src.training.grpo_trainer | INFO | step=9 | reward=0.103 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=8,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0000
+2026-04-30 14:45:38 | src.training.grpo_trainer | INFO | === Epoch 3/3 | tiers=['easy', 'medium', 'hard'] | prompts=14 | T=0.8 ===
+2026-04-30 14:49:01 | src.training.grpo_trainer | INFO | step=10 | reward=0.082 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0002
+2026-04-30 14:49:03 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:49:03 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 14:49:03 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 14:49:03 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 14:49:07 | src.utils.checkpoint | INFO | Checkpoint saved: checkpoints/checkpoint_e3_s10
+2026-04-30 14:52:32 | src.training.grpo_trainer | INFO | step=11 | reward=0.085 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0001
+2026-04-30 14:56:00 | src.training.grpo_trainer | INFO | step=12 | reward=0.074 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0009
+2026-04-30 14:59:27 | src.training.grpo_trainer | INFO | step=13 | reward=0.053 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0003
+2026-04-30 15:02:55 | src.training.grpo_trainer | INFO | step=14 | reward=0.075 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0011
+2026-04-30 15:06:20 | src.training.grpo_trainer | INFO | step=15 | reward=0.103 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0007
+2026-04-30 15:09:46 | src.training.grpo_trainer | INFO | step=16 | reward=0.077 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0001
+2026-04-30 15:09:46 | __main__ | INFO | Training complete. 1 successful pairs saved to checkpoints/successful_pairs.json
+2026-04-30 19:24:56 | __main__ | INFO | Loaded 14 training prompts
+2026-04-30 19:24:56 | __main__ | INFO | Active reward gates: ['compile', 'runtime', 'static', 'functional']
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:24:57 | huggingface_hub.utils._http | WARNING | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: GET https://huggingface.co/api/models/deepseek-ai/deepseek-coder-1.3b-instruct/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: GET https://huggingface.co/api/models/deepseek-ai/deepseek-coder-1.3b-instruct/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:24:57 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 19:24:59 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:24:59 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/generation_config.json "HTTP/1.1 200 OK"
+2026-04-30 19:24:59 | src.training.grpo_trainer | INFO | GRPO Trainer ready: deepseek-ai/deepseek-coder-1.3b-instruct on cuda
+2026-04-30 19:24:59 | __main__ | INFO | Will resume training from checkpoints/sft
+2026-04-30 19:24:59 | src.utils.checkpoint | INFO | Checkpoint loaded: checkpoints/sft (step=0, epoch=0)
+2026-04-30 19:24:59 | src.training.grpo_trainer | INFO | Resumed from checkpoints/sft at step 0
+2026-04-30 19:24:59 | src.training.grpo_trainer | INFO | === Epoch 1/3 | tiers=['easy'] | prompts=7 | T=0.7 ===
+2026-04-30 19:29:35 | src.training.grpo_trainer | INFO | step=1 | reward=0.365 | pass@1=0.188 | zvg=0.00 | gates=[emp=0,vto=4,cmp=5,rnt=0,sta=3,fnc=1,ok=3] | loss=-0.0128
+2026-04-30 19:33:05 | src.training.grpo_trainer | INFO | step=2 | reward=0.142 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0003
+2026-04-30 19:36:33 | src.training.grpo_trainer | INFO | step=3 | reward=0.132 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0007
+2026-04-30 19:38:17 | src.training.grpo_trainer | INFO | step=4 | reward=0.144 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=8,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0000
+2026-04-30 19:38:17 | src.training.grpo_trainer | INFO | === Epoch 2/3 | tiers=['easy', 'medium'] | prompts=9 | T=0.75 ===
+2026-04-30 19:41:46 | src.training.grpo_trainer | INFO | step=5 | reward=0.077 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0001
+2026-04-30 19:45:15 | src.training.grpo_trainer | INFO | step=6 | reward=0.124 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0002
+2026-04-30 19:48:44 | src.training.grpo_trainer | INFO | step=7 | reward=0.115 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0008
+2026-04-30 19:52:14 | src.training.grpo_trainer | INFO | step=8 | reward=0.101 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0003
+2026-04-30 19:54:06 | src.training.grpo_trainer | INFO | step=9 | reward=0.136 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=8,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0001
+2026-04-30 19:54:06 | src.training.grpo_trainer | INFO | === Epoch 3/3 | tiers=['easy', 'medium', 'hard'] | prompts=14 | T=0.8 ===
+2026-04-30 19:57:43 | src.training.grpo_trainer | INFO | step=10 | reward=0.080 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0009
+2026-04-30 19:57:44 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:57:44 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 19:57:44 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-04-30 19:57:44 | httpx | INFO | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/deepseek-ai/deepseek-coder-1.3b-instruct/e063262dac8366fc1f28a4da0ff3c50ea66259ca/config.json "HTTP/1.1 200 OK"
+2026-04-30 19:57:47 | src.utils.checkpoint | INFO | Checkpoint saved: checkpoints/checkpoint_e3_s10
+2026-04-30 20:01:18 | src.training.grpo_trainer | INFO | step=11 | reward=0.093 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0003
+2026-04-30 20:04:46 | src.training.grpo_trainer | INFO | step=12 | reward=0.107 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=1,cmp=15,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0013
+2026-04-30 20:08:13 | src.training.grpo_trainer | INFO | step=13 | reward=0.082 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0004
+2026-04-30 20:11:38 | src.training.grpo_trainer | INFO | step=14 | reward=0.040 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0005
+2026-04-30 20:15:05 | src.training.grpo_trainer | INFO | step=15 | reward=0.079 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=-0.0000
+2026-04-30 20:18:30 | src.training.grpo_trainer | INFO | step=16 | reward=0.094 | pass@1=0.000 | zvg=0.00 | gates=[emp=0,vto=0,cmp=16,rnt=0,sta=0,fnc=0,ok=0] | loss=0.0008
+2026-04-30 20:18:30 | __main__ | INFO | Training complete. 3 successful pairs saved to checkpoints/successful_pairs.json

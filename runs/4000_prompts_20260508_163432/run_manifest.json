@@ -1,0 +1,7 @@
+{
+  "source_prompts": "/home/ugrads/amd8101/grpo-securegen/c_prompts.json",
+  "n_prompts": 4000,
+  "raw_dataset": "/home/ugrads/amd8101/grpo-securegen/runs/4000_prompts_20260508_163432/prompts/raw/dataset.json",
+  "config": "/home/ugrads/amd8101/grpo-securegen/runs/4000_prompts_20260508_163432/config.yaml",
+  "run_dir": "/home/ugrads/amd8101/grpo-securegen/runs/4000_prompts_20260508_163432"
+}

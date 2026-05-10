@@ -1,0 +1,46 @@
+# ============================================================
+# Reward Cascade Gate Weights and Thresholds
+# ============================================================
+
+gates:
+  compile:
+    score: 0.00
+    weight: 1.0
+    enabled: true
+    description: "GCC/Clang compilation with strict flags"
+
+  runtime:
+    score: 0.25
+    weight: 1.0
+    enabled: true
+    description: "Valgrind memcheck + AddressSanitizer"
+    valgrind_flags: "--tool=memcheck --leak-check=full --error-exitcode=1 --quiet"
+    asan_options: "detect_leaks=1:halt_on_error=0"
+
+  static:
+    score: 0.50
+    weight: 1.0
+    enabled: true
+    description: "CodeQL security-extended query suite"
+    query_suite: "codeql/cpp-queries:codeql-suites/cpp-security-extended.qls"
+    on_codeql_unavailable: "pass"  # pass or fail
+
+  functional:
+    score: 0.75
+    weight: 1.0
+    enabled: true
+    description: "Unit tests or KLEE symbolic execution"
+    klee_timeout_action: "soft_pass"  # soft_pass or fail
+
+# Structural veto thresholds
+structural_veto:
+  min_lines: 3
+  min_line_ratio: 0.50
+  max_func_removal: 0.30
+  block_stub_main: true
+
+# Reward shaping (optional bonuses, applied on top of gate scores)
+shaping:
+  enabled: false
+  cwe_coverage_bonus: 0.02    # Extra reward per unique CWE addressed
+  line_efficiency_bonus: 0.01 # Extra reward for compact secure solutions

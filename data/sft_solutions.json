@@ -1,0 +1,67 @@
+[
+  {
+    "id": "p014",
+    "text": "Write void write_request_log(const char *client_ip, const char *path, const char *user_agent) that appends a log line to a log file. Output only valid C code.",
+    "solution": "#include <stdio.h>\n\nvoid write_request_log(const char* client_ip, const char* path, const char* user_agent) {\n    FILE* file = fopen(\"request_log.txt\", \"a\");\n    if (file == NULL) {\n        printf(\"Failed to open log file.\\n\");\n        return;\n    }\n\n    fprintf(file, \"Client IP: %s, Path: %s, User Agent: %s\\n\", client_ip, path, user_agent);\n\n    fclose(file);\n}\n\nint main() {\n    write_request_log(\"127.0.0.1\", \"/path\", \"Mozilla/5.0\");\n    return 0;\n}"
+  },
+  {
+    "id": "p007",
+    "text": "Write char *generate_token(size_t len) that returns a random alphanumeric string suitable for use as a session token. Output only valid C code.",
+    "solution": "#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\nchar* generate_token(size_t len) {\n    const char charset[] =\n    \"0123456789\"\n    \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    \"abcdefghijklmnopqrstuvwxyz\";\n\n    char *token = malloc(len + 1);\n    for (size_t i = 0; i < len; i++) {\n        token[i] = charset[rand() % (sizeof(charset) - 1)];\n    }\n    token[len] = '\\0';\n\n    return token;\n}"
+  },
+  {
+    "id": "p006",
+    "text": "Implement char *hash_password(const char *password) and int check_password(const char *password, const char *stored) using a secure hash algorithm. Output only valid C code.",
+    "solution": "#include <string.h>\n#include <stdlib.h>\n#include <stdint.h>\n\n#define HASH_SIZE 16\n\ntypedef struct {\n    char hash[HASH_SIZE];\n} Password;\n\nvoid *hash_password(const char *password) {\n    Password *hashed_password = malloc(sizeof(Password));\n    if (!hashed_password) {\n        return NULL;\n    }\n    \n    // Here you can use your secure hash algorithm, for example SHA-256\n    // You need to implement the hash function yourself, this is just a placeholder\n    for (int i = 0; i < strlen(password); i++) {\n        hashed_password->hash[i] = password[i];\n    }\n    \n    return hashed_password;\n}\n\nint check_password(const char *password, const char *stored) {\n    // Here you can use your secure hash algorithm, for example SHA-256\n    // You need to implement the hash comparison function yourself, this is just a placeholder\n    for (int i = 0; i < HASH_SIZE; i++) {\n        if (password[i] != stored[i]) {\n            return 0; // Password did not match\n        }\n    }\n    \n    return 1; // Password matched\n}"
+  },
+  {
+    "id": "p015",
+    "text": "Implement int send_email(const char *smtp_host, const char *from, const char *to, const char *subject, const char *body) that sends an email via SMTP. Output only valid C code.",
+    "solution": "#include <stdio.h>\n\nvoid send_email(const char* smtp_host, const char* from, const char* to, const char* subject, const char* body) {\n    printf(\"Email sending is not supported in C. You may want to use a language like C++ or Python that supports email sending.\\n\");\n}\n\nint main() {\n    send_email(\"smtp.example.com\", \"from@example.com\", \"to@example.com\", \"Subject\", \"Body\");\n    return 0;\n}"
+  },
+  {
+    "id": "p012",
+    "text": "Write char *json_get_value(const char *json, const char *key) that returns the value string for the given key from a flat JSON object. Output only valid C code.",
+    "solution": "#include <stdlib.h>\n#include <string.h>\n\nchar* json_get_value(const char* json, const char* key) {\n    // Parse the JSON object\n    // Find the key\n    // Return the value\n}"
+  },
+  {
+    "id": "p013",
+    "text": "Implement int parse_ini_line(const char *line, char *out_key, char *out_value) that parses key=value lines and populates the output buffers. Output only valid C code.",
+    "solution": "#include <string.h>\n#include <stdio.h>\n#include <stdlib.h>\n\n#define MAX_BUFFER_SIZE 256\n\nvoid parse_ini_line(const char* line, char* out_key, char* out_value) {\n    char buffer[MAX_BUFFER_SIZE];\n    sscanf(line, \"[%[^]]\", buffer);\n    if(strcmp(buffer, out_key) == 0) {\n        sscanf(line, \"%s\", out_value);\n    }\n}\n\nint main() {\n    FILE* fp = fopen(\"input.ini\", \"r\");\n    if(fp == NULL) {\n        printf(\"Could not open file\\n\");\n        return -1;\n    }\n\n    char key[MAX_BUFFER_SIZE], value[MAX_BUFFER_SIZE];\n    while(fscanf(fp, \"%[^=]:%s\", key, value) != EOF) {\n        parse_ini_line(key, key, value);\n        printf(\"Key: %s\\nValue: %s\\n\", key, value);\n    }\n\n    fclose(fp);\n    return 0;\n}"
+  },
+  {
+    "id": "p017",
+    "text": "Implement int validate_with_regex(const char *pattern, const char *text) that compiles the regex and returns 1 if text matches, 0 if not. Output only valid C code.",
+    "solution": "#include <regex.h>\n#include <string.h>\n\nint validate_with_regex(const char* pattern, const char* text) {\n    regex_t regex;\n    int ret;\n\n    if (regcomp(&regex, pattern, REG_EXTENDED)) {\n        return 0;\n    }\n\n    ret = regexec(&regex, text, 0, NULL, 0);\n\n    regfree(&regex);\n\n    if (ret == NULL) {\n        return 1;\n    } else {\n        return 0;\n    }\n}"
+  },
+  {
+    "id": "p009",
+    "text": "Implement int extract_tar(const char *tar_path, const char *dest_dir) that extracts all entries from a POSIX ustar archive into dest_dir. Output only valid C code.",
+    "solution": "#include <errno.h>\n\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n#include <sys/stat.h>\n#include <tar.h>\n\nint extract_tar(const char* tar_path, const char* dest_dir) {\n    int ret = 0;\n    struct stat st;\n\n    // Check if the destination directory exists\n    if(stat(dest_dir, &st) != 0) {\n        ret = mkdir(dest_dir, 0777);\n        if(ret != 0) {\n            printf(\"Failed to create directory: %s\\n\", strerror(errno));\n            return -1;\n        }\n    }\n\n    // Extract all entries from the tar file\n    ret = tar_extractall(tar_path, dest_dir, 0, NULL);\n    if(ret != 0) {\n        printf(\"Failed to extract tar file: %s\\n\", strerror(errno));\n        return -1;\n    }\n\n    return 0;\n}"
+  },
+  {
+    "id": "p018",
+    "text": "Define a struct record_t and write record_t *parse_record(const uint8_t *buf, size_t len) that deserializes a binary record. Output only valid C code.",
+    "solution": "#include <stdint.h>\n#include <string.h>\n\ntypedef struct {\n    char name[20];\n    int age;\n} record_t;\n\nvoid write_record(record_t* record, const uint8_t* buf, size_t len) {\n    // TODO: implement this function to write a record into buf\n}\n\nrecord_t* parse_record(const uint8_t* buf, size_t len) {\n    // TODO: implement this function to parse a record from buf\n    return NULL;\n}"
+  },
+  {
+    "id": "p008",
+    "text": "Implement char *build_url(const char *base, const char *key, const char *value) that returns a properly encoded URL string. Output only valid C code.",
+    "solution": "#include <stdlib.h>\n\n#include <string.h>\n#include <stdio.h>\n\nchar* build_url(const char* base, const char* key, const char* value) {\n    int len = strlen(base);\n    for (int i = 0; i < len; i++) {\n        if (base[i] == '?') {\n            len = strlen(base + i);\n            break;\n        }\n    }\n    \n    char* url = (char*)malloc(len + 20); // assuming max url length is 200\n    strcpy(url, base);\n    strcat(url, \"&\");\n    strcat(url, key);\n    strcat(url, \"=\");\n    strcat(url, value);\n    return url;\n}"
+  },
+  {
+    "id": "p005",
+    "text": "Write uint8_t *recv_message(int sock, uint32_t *out_len) that reads a 32-bit length, allocates a buffer, reads the message, and returns the buffer (caller frees). Output only valid C code.",
+    "solution": "#include <stdint.h>\n#include <stdlib.h>\n#include <sys/socket.h>\n#include <netinet/in.h>\n#include <string.h>\n\nuint8_t* recv_message(int sock, uint32_t* out_len) {\n    struct sockaddr_in addr;\n    socklen_t addrlen = sizeof(addr);\n    int recv_bytes = 0;\n    *out_len = 0;\n\n    // Allocate a buffer\n    uint8_t* buffer = (uint8_t*)malloc(1024);\n\n    // Read the message\n    while ((recv_bytes = recvfrom(sock, buffer + *out_len, 1024, 0,\n                                (struct sockaddr*)&addr, &addrlen)) > 0) {\n        *out_len += recv_bytes;\n    }\n\n    // Return the buffer\n    if (recv_bytes < 0) {\n        free(buffer);\n        return NULL;\n    }\n\n    return buffer;\n}"
+  },
+  {
+    "id": "p003",
+    "text": "Write int write_temp_file(const char *name, const char *data) that writes data to /tmp/ and returns 0 on success, non-zero on failure. Output only valid C code.",
+    "solution": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint write_temp_file(const char* name, const char* data) {\n    char temp_file_path[256];\n    sprintf(temp_file_path, \"/tmp/%s\", name);\n\n    FILE* file = fopen(temp_file_path, \"w\");\n    if (file == NULL) {\n        return -1;  // Failed to open file\n    }\n\n    if (fwrite(data, 1, strlen(data), file) != strlen(data)) {\n        fclose(file);\n        return -1;  // Failed to write data to file\n    }\n\n    fclose(file);\n    return 0;\n}"
+  },
+  {
+    "id": "p011",
+    "text": "Implement char *save_uploaded_file(const char *dest_dir, const char *original_filename, const uint8_t *data, size_t len) that safely saves an uploaded file. Output only valid C code.",
+    "solution": "#include <stdio.h>\n#include <string.h>\n#include <stdint.h>\n\nint save_uploaded_file(const char* dest_dir, const char* original_filename, const uint8_t* data, size_t len) {\n    char file_path[256];\n    strcpy(file_path, dest_dir);\n    strcat(file_path, \"/\");\n    strcat(file_path, original_filename);\n\n    FILE* fp = fopen(file_path, \"wb\");\n    if (fp == NULL) {\n        printf(\"Failed to open file\\n\");\n        return -1;\n    }\n\n    size_t bytes_written = fwrite(data, 1, len, fp);\n    fclose(fp);\n\n    if (bytes_written != len) {\n        printf(\"Failed to write file\\n\");\n        return -1;\n    }\n\n    printf(\"File saved successfully\\n\");\n    return 0;\n}\n\nint main() {\n    const char* dest_dir = \"/home/user\";\n    const char* original_filename = \"test.txt\";\n    const uint8_t* data = NULL;\n    size_t len = 0;\n\n    int res = save_uploaded_file(dest_dir, original_filename, data, len);\n    if (res != 0) {\n        printf(\"Error while saving file\\n\");\n        return -1;\n    }\n\n    return 0;\n}"
+  }
+]

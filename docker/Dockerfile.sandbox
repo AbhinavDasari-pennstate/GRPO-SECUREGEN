@@ -1,0 +1,65 @@
+# ============================================================
+# GRPO-SecureGen Sandbox Image
+# Provides: GCC, Valgrind, CodeQL CLI, KLEE, Python 3.11
+# ============================================================
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# ---------------------------------------------------------------------------
+# System packages
+# ---------------------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gcc \
+    clang \
+    llvm \
+    valgrind \
+    wget \
+    curl \
+    unzip \
+    git \
+    python3.11 \
+    python3.11-dev \
+    python3-pip \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------------------------------------------------------------------------
+# KLEE (from binary release or source — adjust tag as needed)
+# ---------------------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    klee \
+    || true  # KLEE may not be in apt; falls back gracefully
+
+# ---------------------------------------------------------------------------
+# CodeQL CLI
+# ---------------------------------------------------------------------------
+ARG CODEQL_VERSION=2.16.6
+RUN wget -q \
+    "https://github.com/github/codeql-action/releases/download/codeql-bundle-v${CODEQL_VERSION}/codeql-bundle-linux64.tar.gz" \
+    -O /tmp/codeql.tar.gz \
+    && tar -xzf /tmp/codeql.tar.gz -C /opt \
+    && rm /tmp/codeql.tar.gz
+ENV PATH="/opt/codeql:${PATH}"
+
+# ---------------------------------------------------------------------------
+# Python dependencies (reward cascade only — no ML frameworks needed)
+# ---------------------------------------------------------------------------
+RUN python3.11 -m pip install --no-cache-dir \
+    numpy \
+    pyyaml
+
+# ---------------------------------------------------------------------------
+# Copy project source
+# ---------------------------------------------------------------------------
+WORKDIR /grpo-securegen
+COPY . /grpo-securegen/
+
+# Make cascade importable
+ENV PYTHONPATH="/grpo-securegen:${PYTHONPATH}"
+
+# Sandbox entry point: run a single reward cascade evaluation
+# Called by DockerSandbox.evaluate() via subprocess
+ENTRYPOINT ["python3.11"]

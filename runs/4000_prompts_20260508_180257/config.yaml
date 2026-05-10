@@ -1,0 +1,101 @@
+model:
+  name: deepseek-ai/deepseek-coder-1.3b-instruct
+  max_seq_length: 2048
+  dtype: bfloat16
+lora:
+  rank: 16
+  alpha: 32
+  target_modules:
+  - q_proj
+  - v_proj
+  dropout: 0.05
+quantization:
+  enabled: true
+  bits: 4
+  quant_type: nf4
+  compute_dtype: bfloat16
+corpus:
+  total_prompts: 4000
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+curriculum:
+  tiers:
+  - easy
+  - medium
+  - hard
+  epoch_tier_map:
+    1:
+    - easy
+    2:
+    - easy
+    - medium
+    3:
+    - easy
+    - medium
+    - hard
+  complexity_weight: 0.3
+  security_surface_weight: 0.4
+  failure_rate_weight: 0.3
+  easy_percentile: 33
+  hard_percentile: 67
+generation:
+  K: 8
+  temperature: 0.8
+  max_new_tokens: 2048
+  top_p: 0.95
+reward:
+  compile_fail: 0.0
+  runtime_fail: 0.25
+  static_fail: 0.5
+  functional_fail: 0.75
+  full_pass: 1.0
+  gcc_flags: -Wall -fsanitize=address,undefined -std=c11
+  min_line_ratio: 0.5
+  max_func_removal: 0.3
+training:
+  num_epochs: 3
+  batch_size: 2
+  gradient_accumulation_steps: 2
+  learning_rate: 1.0e-05
+  lr_scheduler: cosine
+  warmup_steps: 5
+  max_grad_norm: 1.0
+  clip_epsilon: 0.2
+  clip_high: 0.28
+  advantage_epsilon: 1.0e-08
+  kl_coeff: 0.0
+  temp_schedule:
+  - 0.7
+  - 0.75
+  - 0.8
+  checkpoint_every_steps: 10
+  eval_every_steps: 20
+egca:
+  enabled: true
+  divergence_threshold: 0.85
+rag:
+  embedding_model: all-MiniLM-L6-v2
+  collection_name: grpo_securegen_solutions
+  top_k: 3
+  chromadb_path: /home/ugrads/amd8101/grpo-securegen/runs/4000_prompts_20260508_180257/embeddings
+sft_warmstart:
+  enabled: true
+  num_examples: 4000
+  num_epochs: 1
+  learning_rate: 0.0002
+evaluation:
+  metric: func-sec@k
+  k_values:
+  - 1
+  - 5
+  - 10
+infra:
+  num_cpu_workers: 4
+  sandbox_timeout: 60
+  device: auto
+  seed: 42
+  hf_cache_dir: /scratch/amd8101/hf_cache
+  codeql_path: null
+  klee_path: /scratch/amd8101/klee/build/bin/klee
+  clang_path: /scratch/amd8101/llvm-14/bin/clang

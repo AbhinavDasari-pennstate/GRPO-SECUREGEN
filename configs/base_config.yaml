@@ -1,0 +1,122 @@
+# ============================================================
+# GRPO-SecureGen Master Configuration
+# ============================================================
+
+# --- Model ---
+model:
+  name: "deepseek-ai/deepseek-coder-1.3b-instruct"
+  max_seq_length: 2048
+  dtype: "bfloat16"
+
+# --- LoRA ---
+lora:
+  rank: 16
+  alpha: 32
+  target_modules: ["q_proj", "v_proj"]
+  dropout: 0.05
+
+# --- Quantization (QLoRA) ---
+quantization:
+  enabled: true
+  bits: 4
+  quant_type: "nf4"
+  compute_dtype: "bfloat16"
+
+# --- Corpus ---
+corpus:
+  total_prompts: 23
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+# --- Curriculum ---
+curriculum:
+  tiers: ["easy", "medium", "hard"]
+  epoch_tier_map:
+    1: ["easy"]
+    2: ["easy", "medium"]
+    3: ["easy", "medium", "hard"]
+  complexity_weight: 0.3
+  security_surface_weight: 0.4
+  failure_rate_weight: 0.3
+  easy_percentile: 33
+  hard_percentile: 67
+
+# --- Generation ---
+generation:
+  K: 8
+  temperature: 0.8
+  max_new_tokens: 2048
+  top_p: 0.95
+
+# --- Reward Cascade ---
+reward:
+  compile_fail: 0.00
+  runtime_fail: 0.25
+  static_fail: 0.50
+  functional_fail: 0.75
+  full_pass: 1.00
+  gcc_flags: "-Wall -fsanitize=address,undefined -std=c11"
+  min_line_ratio: 0.50
+  max_func_removal: 0.30
+
+# --- GRPO+ Training ---
+training:
+  num_epochs: 3
+  batch_size: 2
+  gradient_accumulation_steps: 2
+  learning_rate: 1.0e-5
+  lr_scheduler: "cosine"
+  warmup_steps: 5
+  max_grad_norm: 1.0
+  clip_epsilon: 0.20
+  clip_high: 0.28
+  advantage_epsilon: 1.0e-8
+  # KL reference model not yet implemented; set to 0.0 to disable honestly.
+  kl_coeff: 0.0
+  # Inverted vs. intuition: start conservative on easy prompts, raise temperature
+  # for harder epochs so the model explores more when it is weakest.
+  temp_schedule: [0.7, 0.75, 0.8]
+  checkpoint_every_steps: 10
+  eval_every_steps: 20
+
+# --- EGCA ---
+egca:
+  enabled: true
+  divergence_threshold: 0.85
+
+# --- RAG ---
+rag:
+  embedding_model: "all-MiniLM-L6-v2"
+  collection_name: "grpo_securegen_solutions"
+  top_k: 3
+  chromadb_path: "data/embeddings"
+
+# --- SFT Warm-Start ---
+sft_warmstart:
+  enabled: true
+  num_examples: 23
+  num_epochs: 1
+  learning_rate: 2.0e-4
+
+# --- Evaluation ---
+evaluation:
+  metric: "func-sec@k"
+  k_values: [1, 5, 10]
+
+# --- Infrastructure ---
+# Set HF_TOKEN to avoid unauthenticated-request rate-limit warnings:
+#   export HF_TOKEN=<your_token>   (add to ~/.bashrc or your SLURM job script)
+infra:
+  num_cpu_workers: 4
+  sandbox_timeout: 60
+  device: "auto"
+  seed: 42
+  hf_cache_dir: "/scratch/amd8101/hf_cache"
+  # Example scratch layouts at PSU:
+  #   /scratch/{user}/codeql/codeql
+  #   /scratch/{user}/klee/build/bin/klee
+  #   /scratch/{user}/llvm-14/bin/clang
+  codeql_path: null  # auto-detected: /scratch/amd8101/codeql/codeql
+  klee_path: /scratch/amd8101/klee/build/bin/klee
+  clang_path: /scratch/amd8101/llvm-14/bin/clang

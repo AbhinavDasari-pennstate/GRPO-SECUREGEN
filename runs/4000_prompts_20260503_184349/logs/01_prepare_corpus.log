@@ -1,0 +1,5 @@
+2026-05-03 18:48:48 | __main__ | INFO | Loaded 4000 raw prompts from /home/ugrads/amd8101/grpo-securegen/runs/4000_prompts_20260503_184349/prompts/raw
+2026-05-03 18:48:48 | __main__ | WARNING | No base model results provided — using 0.0 failure rate for all prompts
+2026-05-03 18:48:48 | __main__ | INFO | Tier distribution: {'medium': 1360, 'easy': 1320, 'hard': 1320}
+2026-05-03 18:48:48 | __main__ | INFO | Split: train=2797, val=600, test=603
+2026-05-03 18:48:49 | __main__ | INFO | Done. Scored prompts saved to /home/ugrads/amd8101/grpo-securegen/runs/4000_prompts_20260503_184349/prompts/scored/scored_prompts.json
