@@ -1,0 +1,12 @@
+# Training output symlinks to /scratch/
+grpo-runs
+scratch_run
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Local logs
+log.txt
+request_log.txt

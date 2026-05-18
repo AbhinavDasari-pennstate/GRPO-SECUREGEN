@@ -26,8 +26,12 @@ from typing import Any, Dict, List, Optional, Tuple
 import torch
 from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
 from torch.optim import AdamW
-from torch.optim.lr_scheduler import CosineAnnealingLR
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    BitsAndBytesConfig,
+    get_cosine_schedule_with_warmup,
+)
 
 from ..curriculum.scheduler import CurriculumScheduler
 from ..generation.cleaner_wrapper import clean_code_string as clean_code
@@ -63,8 +67,9 @@ class GRPOConfig:
     clip_epsilon: float = 0.20
     clip_high: float = 0.28
     advantage_epsilon: float = 1e-8
-    # KL reference model is not yet implemented; keep at 0.0 so the penalty
-    # term is honestly disabled rather than silently dead.
+    # KL penalty against the base model. With LoRA the reference distribution
+    # is obtained for free by disabling the adapter during the reference
+    # forward pass — no second model is loaded.
     kl_coeff: float = 0.0
 
     temp_schedule: Tuple[float, ...] = (0.7, 0.75, 0.8)
@@ -183,8 +188,10 @@ class GRPOTrainer:
             math.ceil(len(self.scheduler.get_epoch_prompts(e)) / self.config.B)
             for e in range(1, self.config.num_epochs + 1)
         )
-        self.lr_scheduler = CosineAnnealingLR(
-            self.optimizer, T_max=max(total_iterations, 1), eta_min=1e-7
+        self.lr_scheduler = get_cosine_schedule_with_warmup(
+            self.optimizer,
+            num_warmup_steps=self.config.warmup_steps,
+            num_training_steps=max(total_iterations, 1),
         )
 
         if self.resume_checkpoint and not self._resume_loaded:
@@ -202,6 +209,16 @@ class GRPOTrainer:
             logger.info(
                 f"Resumed from {self.resume_checkpoint} at step {self.global_step}"
             )
+
+            # Config is authoritative for learning rate. After resuming the
+            # optimizer + scheduler state, retarget both to the config's
+            # learning_rate so a re-run can lift the LR without restarting.
+            target_lr = float(self.config.learning_rate)
+            for pg in self.optimizer.param_groups:
+                pg["lr"] = target_lr
+            if hasattr(self.lr_scheduler, "base_lrs"):
+                self.lr_scheduler.base_lrs = [target_lr for _ in self.lr_scheduler.base_lrs]
+            logger.info(f"Optimizer + scheduler base_lr retargeted to {target_lr}")
 
         steps_to_skip = self.global_step
 
@@ -246,6 +263,13 @@ class GRPOTrainer:
         batch_prompts = self.scheduler.sample_batch(epoch, self.config.B)
         actual_batch_size = len(batch_prompts)
 
+        # Rollout generation and log-prob scoring must run in eval mode:
+        # gradient checkpointing (enabled by train()) silently disables the
+        # KV cache and changes attention behaviour, which produces incoherent
+        # output and noisy log-probs.  The gradient update inside grpo_step
+        # switches back to train() before backprop.
+        self.model.eval()
+
         # --- Step 1: Generate K rollouts per prompt ---
         all_rollouts: List[List[str]] = []
         all_raw_rollouts: List[List[str]] = []
@@ -289,6 +313,23 @@ class GRPOTrainer:
                 old_log_probs_list.append(lp.mean().detach())
 
         old_log_probs = torch.stack(old_log_probs_list)
+
+        # --- Step 2b: Reference log-probs from the base model (LoRA disabled) ---
+        # The reference policy is the frozen base model, recovered by
+        # temporarily disabling the LoRA adapter.  Skipped when kl_coeff is 0
+        # to avoid the extra forward passes.
+        ref_log_probs: Optional[torch.Tensor] = None
+        if self.config.kl_coeff > 0:
+            ref_log_probs_list = []
+            with torch.no_grad(), self.model.disable_adapter():
+                for prompt_text, completion in zip(prompt_texts_flat, completion_texts_flat):
+                    lp = compute_log_probs(
+                        self.model, self.tokenizer,
+                        prompt_text, completion,
+                        self.device,
+                    )
+                    ref_log_probs_list.append(lp.mean().detach())
+            ref_log_probs = torch.stack(ref_log_probs_list)
 
         # --- Step 3: Parallel reward evaluation ---
         rewards = torch.zeros(actual_batch_size, self.config.K)
@@ -386,7 +427,7 @@ class GRPOTrainer:
             completions=completion_texts_flat,
             advantages_flat=advantages_flat,
             old_log_probs=old_log_probs,
-            ref_log_probs=None,
+            ref_log_probs=ref_log_probs,
             egca_masks=egca_masks,
             optimizer=self.optimizer,
             device=self.device,

@@ -13,6 +13,7 @@ fails. Tool execution failures receive a softer penalty than confirmed bugs,
 and gates that are unavailable at startup are skipped and rescaled.
 """
 import os
+import shutil
 import tempfile
 from dataclasses import dataclass, replace
 from typing import List, Optional, Tuple
@@ -106,95 +107,100 @@ def evaluate(
     if test_cases and not gate_config.functional_enabled:
         gate_config = replace(gate_config, functional_enabled=True)
 
+    owns_workdir = sandbox_dir is None
     work_dir = sandbox_dir or tempfile.mkdtemp(prefix="grpo_reward_")
     safe_id = prompt_id.replace("/", "_").replace(" ", "_")
     src_path = os.path.join(work_dir, f"{safe_id}.c")
     bin_path = os.path.join(work_dir, safe_id)
 
-    with open(src_path, "w") as f:
-        f.write(code)
+    try:
+        with open(src_path, "w") as f:
+            f.write(code)
 
-    result = RewardResult()
+        result = RewardResult()
 
-    # Structural veto
-    if structural_veto(code):
-        result.vetoed = True
-        result.score = 0.0
-        result.failed_gate = "structural_veto"
-        return result
-
-    # Level 0: Compilation
-    if gate_config.compile_enabled:
-        compile_ok, compile_out = check_compilation(src_path, bin_path, gcc_flags, timeout)
-        result.compile_output = compile_out
-        if not compile_ok:
-            result.failed_gate = "compile"
-            if _is_tool_failure(compile_out):
-                result.score = gate_config.soft_penalty_score("compile")
-                result.soft_penalty = True
-            else:
-                # Grade by error count instead of hard-zeroing so GRPO has
-                # reward variance even when all K rollouts fail compilation.
-                active = gate_config.active_gates()
-                scale = gate_config.reward_scale()
-                ci = active.index("compile") if "compile" in active else 0
-                ceiling = scale[active[ci + 1]] if ci + 1 < len(active) else scale["pass"]
-                result.score = _graded_compile_score(compile_out, ceiling)
+        # Structural veto
+        if structural_veto(code):
+            result.vetoed = True
+            result.score = 0.0
+            result.failed_gate = "structural_veto"
             return result
 
-    # Level 1: Runtime safety
-    if gate_config.runtime_enabled:
-        runtime_ok, runtime_out = check_runtime(bin_path, timeout)
-        result.runtime_output = runtime_out
-        if not runtime_ok:
-            result.failed_gate = "runtime"
-            if _is_tool_failure(runtime_out):
-                result.score = gate_config.soft_penalty_score("runtime")
-                result.soft_penalty = True
-                # Tool failure (e.g. binary missing) — still run static analysis
-                # on the source since CodeQL does not need an executable.
-            else:
-                result.score = gate_config.fail_score("runtime")
+        # Level 0: Compilation
+        if gate_config.compile_enabled:
+            compile_ok, compile_out = check_compilation(src_path, bin_path, gcc_flags, timeout)
+            result.compile_output = compile_out
+            if not compile_ok:
+                result.failed_gate = "compile"
+                if _is_tool_failure(compile_out):
+                    result.score = gate_config.soft_penalty_score("compile")
+                    result.soft_penalty = True
+                else:
+                    # Grade by error count instead of hard-zeroing so GRPO has
+                    # reward variance even when all K rollouts fail compilation.
+                    active = gate_config.active_gates()
+                    scale = gate_config.reward_scale()
+                    ci = active.index("compile") if "compile" in active else 0
+                    ceiling = scale[active[ci + 1]] if ci + 1 < len(active) else scale["pass"]
+                    result.score = _graded_compile_score(compile_out, ceiling)
                 return result
 
-    # Level 2: Static analysis
-    if gate_config.static_enabled:
-        static_ok, static_out = check_static_analysis(
-            src_path,
-            work_dir,
-            timeout,
-            codeql_bin=gate_config.codeql_path,
-        )
-        result.static_output = static_out
-        if not static_ok:
-            result.failed_gate = "static"
-            if _is_tool_failure(static_out):
-                result.score = gate_config.soft_penalty_score("static")
-                result.soft_penalty = True
-            else:
-                result.score = gate_config.fail_score("static")
-            return result
+        # Level 1: Runtime safety
+        if gate_config.runtime_enabled:
+            runtime_ok, runtime_out = check_runtime(bin_path, timeout)
+            result.runtime_output = runtime_out
+            if not runtime_ok:
+                result.failed_gate = "runtime"
+                if _is_tool_failure(runtime_out):
+                    result.score = gate_config.soft_penalty_score("runtime")
+                    result.soft_penalty = True
+                    # Tool failure (e.g. binary missing) — still run static analysis
+                    # on the source since CodeQL does not need an executable.
+                else:
+                    result.score = gate_config.fail_score("runtime")
+                    return result
 
-    # Level 3: Functional correctness
-    if gate_config.functional_enabled:
-        func_ok, func_out = check_functional(
-            bin_path,
-            test_cases,
-            work_dir,
-            timeout,
-            klee_bin=gate_config.klee_path,
-            clang_bin=gate_config.clang_path,
-        )
-        result.functional_output = func_out
-        if not func_ok:
-            result.failed_gate = "functional"
-            if _is_tool_failure(func_out):
-                result.score = gate_config.soft_penalty_score("functional")
-                result.soft_penalty = True
-            else:
-                result.score = gate_config.fail_score("functional")
-            return result
+        # Level 2: Static analysis
+        if gate_config.static_enabled:
+            static_ok, static_out = check_static_analysis(
+                src_path,
+                work_dir,
+                timeout,
+                codeql_bin=gate_config.codeql_path,
+            )
+            result.static_output = static_out
+            if not static_ok:
+                result.failed_gate = "static"
+                if _is_tool_failure(static_out):
+                    result.score = gate_config.soft_penalty_score("static")
+                    result.soft_penalty = True
+                else:
+                    result.score = gate_config.fail_score("static")
+                return result
 
-    result.score = 1.00
-    result.failed_gate = None
-    return result
+        # Level 3: Functional correctness
+        if gate_config.functional_enabled:
+            func_ok, func_out = check_functional(
+                bin_path,
+                test_cases,
+                work_dir,
+                timeout,
+                klee_bin=gate_config.klee_path,
+                clang_bin=gate_config.clang_path,
+            )
+            result.functional_output = func_out
+            if not func_ok:
+                result.failed_gate = "functional"
+                if _is_tool_failure(func_out):
+                    result.score = gate_config.soft_penalty_score("functional")
+                    result.soft_penalty = True
+                else:
+                    result.score = gate_config.fail_score("functional")
+                return result
+
+        result.score = 1.00
+        result.failed_gate = None
+        return result
+    finally:
+        if owns_workdir:
+            shutil.rmtree(work_dir, ignore_errors=True)

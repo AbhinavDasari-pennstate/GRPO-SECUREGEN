@@ -26,6 +26,14 @@ def _resolve_codeql_binary(codeql_bin: Optional[str] = None) -> Optional[str]:
     return None
 
 
+# CodeQL JVM peak memory cap, per invocation. With num_cpu_workers parallel
+# cascade evaluations, total peak ≈ 2 × workers × CODEQL_RAM_MB (create + analyze
+# can briefly overlap). The trainer was OOM-killed once with the unbounded
+# default; 2 GB per call gives ~16 GB worst case at workers=4, well below the
+# 30 GB host limit while leaving room for the model and activations.
+CODEQL_RAM_MB = int(os.environ.get("CODEQL_RAM_MB", "2048"))
+
+
 def check_static_analysis(
     src_path: str,
     work_dir: str,
@@ -70,6 +78,7 @@ def check_static_analysis(
             "--language=cpp",
             f"--source-root={os.path.dirname(src_path)}",
             "--overwrite",
+            f"--ram={CODEQL_RAM_MB}",
             f"--command=gcc -c {src_path} -o /dev/null",
         ]
         create_result = subprocess.run(
@@ -84,6 +93,7 @@ def check_static_analysis(
             codeql_exe, "database", "analyze", db_path,
             "--format=sarif-latest",
             f"--output={results_path}",
+            f"--ram={CODEQL_RAM_MB}",
             query_suite,
         ]
         analyze_result = subprocess.run(
